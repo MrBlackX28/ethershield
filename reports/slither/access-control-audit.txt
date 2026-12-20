@@ -1,0 +1,37 @@
+'forge clean' running (wd: C:\Users\louay\Desktop\BLOCKCHAIN\ethershield)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\louay\Desktop\BLOCKCHAIN\ethershield)
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in ReentrancyVault.withdraw() (src/vulnerable/ReentrancyVault.sol#19-31):
+	External calls:
+	- (success,None) = msg.sender.call{value: amount}() (src/vulnerable/ReentrancyVault.sol#25)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/vulnerable/ReentrancyVault.sol#30)
+	ReentrancyVault.balances (src/vulnerable/ReentrancyVault.sol#10) can be used in cross function reentrancies:
+	- ReentrancyVault.balances (src/vulnerable/ReentrancyVault.sol#10)
+	- ReentrancyVault.deposit() (src/vulnerable/ReentrancyVault.sol#13-16)
+	- ReentrancyVault.withdraw() (src/vulnerable/ReentrancyVault.sol#19-31)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: pragma
+2 different versions of Solidity are used:
+	- Version constraint ^0.8.20 is used by:
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/access/Ownable.sol#2-4)
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/utils/Context.sol#2-4)
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol#2-4)
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#3-5)
+	- Version constraint ^0.8.39 is used by:
+		-^0.8.39 (src/secure/SafeVault.sol#2)
+		-^0.8.39 (src/secure/SecureAccessControl.sol#2)
+		-^0.8.39 (src/vulnerable/ReentrancyVault.sol#2)
+		-^0.8.39 (src/vulnerable/VulnerableAccessControl.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#different-pragma-directives-are-used
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in SafeVault.withdraw() (src/secure/SafeVault.sol#18-30):
+	- (success,None) = msg.sender.call{value: amount}() (src/secure/SafeVault.sol#27)
+Low level call in ReentrancyVault.withdraw() (src/vulnerable/ReentrancyVault.sol#19-31):
+	- (success,None) = msg.sender.call{value: amount}() (src/vulnerable/ReentrancyVault.sol#25)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (8 contracts with 102 detectors), 4 result(s) found
