@@ -1,5 +1,4 @@
-
- // SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.39;
 
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
@@ -28,36 +27,15 @@ contract SecureSignature {
         balances[msg.sender] += msg.value;
     }
 
-    function claim(
-        address recipient,
-        uint256 amount,
-        uint256 nonce,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
-    ) external {
+    function claim(address recipient, uint256 amount, uint256 nonce, uint8 v, bytes32 r, bytes32 s) external {
         require(recipient != address(0), "Invalid recipient");
         require(nonce == nonces[signer], "Invalid nonce");
 
-        bytes32 messageHash = keccak256(
-            abi.encode(
-                address(this),
-                block.chainid,
-                recipient,
-                amount,
-                nonce
-            )
-        );
+        bytes32 messageHash = keccak256(abi.encode(address(this), block.chainid, recipient, amount, nonce));
 
-        bytes32 ethSignedMessageHash =
-            MessageHashUtils.toEthSignedMessageHash(messageHash);
+        bytes32 ethSignedMessageHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
 
-        address recoveredSigner = ECDSA.recover(
-            ethSignedMessageHash,
-            v,
-            r,
-            s
-        );
+        address recoveredSigner = ECDSA.recover(ethSignedMessageHash, v, r, s);
 
         require(recoveredSigner == signer, "Invalid signature");
         require(balances[signer] >= amount, "Insufficient balance");

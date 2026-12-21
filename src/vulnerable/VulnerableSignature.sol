@@ -1,5 +1,4 @@
-
- // SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.39;
 
 /**
@@ -24,30 +23,12 @@ contract VulnerableSignature {
      * @notice Autorise un paiement par signature.
      * @dev VULNERABILITE : aucune protection contre la réutilisation.
      */
-    function claim(
-        address recipient,
-        uint256 amount,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
-    ) external {
-        bytes32 messageHash = keccak256(
-            abi.encodePacked(recipient, amount)
-        );
+    function claim(address recipient, uint256 amount, uint8 v, bytes32 r, bytes32 s) external {
+        bytes32 messageHash = keccak256(abi.encodePacked(recipient, amount));
 
-        bytes32 ethSignedMessageHash = keccak256(
-            abi.encodePacked(
-                "\x19Ethereum Signed Message:\n32",
-                messageHash
-            )
-        );
+        bytes32 ethSignedMessageHash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", messageHash));
 
-        address recoveredSigner = ecrecover(
-            ethSignedMessageHash,
-            v,
-            r,
-            s
-        );
+        address recoveredSigner = ecrecover(ethSignedMessageHash, v, r, s);
 
         require(recoveredSigner == signer, "Invalid signature");
         require(balances[signer] >= amount, "Insufficient balance");
