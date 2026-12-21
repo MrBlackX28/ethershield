@@ -1,0 +1,52 @@
+'forge clean' running (wd: C:\Users\louay\Desktop\BLOCKCHAIN\ethershield)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\louay\Desktop\BLOCKCHAIN\ethershield)
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in ReentrancyVault.withdraw() (src/vulnerable/ReentrancyVault.sol#19-31):
+	External calls:
+	- (success,None) = msg.sender.call{value: amount}() (src/vulnerable/ReentrancyVault.sol#25)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/vulnerable/ReentrancyVault.sol#30)
+	ReentrancyVault.balances (src/vulnerable/ReentrancyVault.sol#10) can be used in cross function reentrancies:
+	- ReentrancyVault.balances (src/vulnerable/ReentrancyVault.sol#10)
+	- ReentrancyVault.deposit() (src/vulnerable/ReentrancyVault.sol#13-16)
+	- ReentrancyVault.withdraw() (src/vulnerable/ReentrancyVault.sol#19-31)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: tx-origin
+TxOriginVault.withdrawAll(address) (src/vulnerable/TxOriginVault.sol#22-31) uses tx.origin for authorization: require(bool,string)(tx.origin == owner,Not authorized) (src/vulnerable/TxOriginVault.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: pragma
+2 different versions of Solidity are used:
+	- Version constraint ^0.8.20 is used by:
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/access/Ownable.sol#2-4)
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/utils/Context.sol#2-4)
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol#2-4)
+		-^0.8.20 (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#3-5)
+	- Version constraint ^0.8.39 is used by:
+		-^0.8.39 (src/secure/MsgSenderVault.sol#2)
+		-^0.8.39 (src/secure/SafeVault.sol#2)
+		-^0.8.39 (src/secure/SecureAccessControl.sol#2)
+		-^0.8.39 (src/vulnerable/ReentrancyVault.sol#2)
+		-^0.8.39 (src/vulnerable/TxOriginVault.sol#2)
+		-^0.8.39 (src/vulnerable/VulnerableAccessControl.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#different-pragma-directives-are-used
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in MsgSenderVault.withdrawAll(address) (src/secure/MsgSenderVault.sol#21-30):
+	- (success,None) = recipient.call{value: amount}() (src/secure/MsgSenderVault.sol#28)
+Low level call in SafeVault.withdraw() (src/secure/SafeVault.sol#18-30):
+	- (success,None) = msg.sender.call{value: amount}() (src/secure/SafeVault.sol#27)
+Low level call in ReentrancyVault.withdraw() (src/vulnerable/ReentrancyVault.sol#19-31):
+	- (success,None) = msg.sender.call{value: amount}() (src/vulnerable/ReentrancyVault.sol#25)
+Low level call in TxOriginVault.withdrawAll(address) (src/vulnerable/TxOriginVault.sol#22-31):
+	- (success,None) = recipient.call{value: amount}() (src/vulnerable/TxOriginVault.sol#29)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: immutable-states
+MsgSenderVault.owner (src/secure/MsgSenderVault.sol#9) should be immutable 
+TxOriginVault.owner (src/vulnerable/TxOriginVault.sol#10) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (10 contracts with 102 detectors), 9 result(s) found
